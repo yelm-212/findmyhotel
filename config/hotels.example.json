@@ -1,0 +1,20 @@
+[
+  {
+    "id": "example-agoda-1",
+    "name": "Example Hotel (Agoda)",
+    "url": "https://www.agoda.com/example-hotel/hotel/city.html?checkIn=2026-08-01&los=2&adults=2",
+    "currency": "USD",
+    "targetPrice": 150,
+    "enabled": false,
+    "memo": "2 nights, 2 adults — replace with a real search URL"
+  },
+  {
+    "id": "example-hotelscom-1",
+    "name": "Example Hotel (Hotels.com)",
+    "url": "https://www.hotels.com/ho123456/?chkin=2026-08-01&chkout=2026-08-03",
+    "currency": "KRW",
+    "targetPrice": 200000,
+    "enabled": false,
+    "memo": "watch for weekend price drops"
+  }
+]

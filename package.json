@@ -1,0 +1,32 @@
+{
+  "name": "findmyhotel",
+  "version": "1.0.0",
+  "description": "Periodically checks hotel booking pages with Playwright and alerts a Discord webhook on price drops.",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "prepare": "husky",
+    "check": "tsx src/index.ts check",
+    "check:headed": "tsx src/index.ts check --headed",
+    "dev": "tsx watch src/index.ts check",
+    "build": "tsc",
+    "start": "node dist/src/index.js check",
+    "test": "node --import tsx --test tests/parsePrice.test.ts",
+    "e2e": "playwright test"
+  },
+  "keywords": ["playwright", "hotel", "price-tracker", "discord"],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.0",
+    "@commitlint/config-conventional": "^21.2.0",
+    "@playwright/test": "^1.61.1",
+    "@types/node": "^26.1.0",
+    "husky": "^9.1.7",
+    "tsx": "^4.23.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "playwright": "^1.61.1"
+  }
+}

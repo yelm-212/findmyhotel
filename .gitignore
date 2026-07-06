@@ -1,0 +1,23 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Local hotel config (may contain private tracking URLs)
+config/hotels.json
+
+# Generated tracker data
+/data/*
+!/data/.gitkeep
+
+# Build output
+/dist/
