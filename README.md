@@ -29,7 +29,7 @@ available, or recovers from an error.
 ```bash
 git clone <your-repo-url> findmyhotel
 cd findmyhotel
-nvm use            # uses the version in .nvmrc (Node 22)
+nvm use            # uses the version in .nvmrc (Node 24)
 npm install
 ```
 
