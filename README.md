@@ -125,19 +125,98 @@ changed since the last check:
 
 If the price and availability are unchanged, nothing is sent (no spam).
 
-## 6. Example cron setup
+## 6. Schedule it with cron
 
-`npm run check` is a single run, so schedule it externally. Every 6 hours:
+`npm run check` is a single run, so run it on a schedule with cron.
 
-```cron
-# crontab -e   (use absolute paths; adjust the repo path and node/npm location)
-0 */6 * * * cd /path/to/findmyhotel && /usr/local/bin/npm run check >> /path/to/findmyhotel/data/cron.log 2>&1
-```
+### Set up
 
-Tips:
-- Run `which npm` to get the absolute path for cron's minimal environment.
-- On macOS you can use `launchd` instead; on servers, a systemd timer.
-- Keep the interval at 6h or longer — don't hammer booking sites.
+1. **Find the absolute paths.** cron runs with a minimal environment — your
+   shell's `PATH` and `nvm` shims are **not** available, so relative commands
+   and a bare `npm` will fail. Grab the real paths first:
+
+   ```bash
+   pwd            # your repo path, e.g. /Users/you/dev/findmyhotel
+   which npm      # e.g. /Users/you/.nvm/versions/node/v24.5.0/bin/npm
+   dirname "$(which node)"   # the node bin dir, needed on PATH for npm to find node
+   ```
+
+2. **Open your crontab:**
+
+   ```bash
+   crontab -e
+   ```
+
+3. **Add one line** to run every 6 hours. Because `npm` needs `node` on `PATH`,
+   the most robust form prepends the node bin dir (replace both paths with yours):
+
+   ```cron
+   0 */6 * * * cd /path/to/findmyhotel && PATH="/Users/you/.nvm/versions/node/v24.5.0/bin:$PATH" npm run check >> /path/to/findmyhotel/data/cron.log 2>&1
+   ```
+
+   Save and exit. All output (and errors) go to `data/cron.log`.
+
+4. **Confirm it's installed:**
+
+   ```bash
+   crontab -l     # you should see the line you just added
+   ```
+
+### Schedule cheatsheet
+
+| Frequency            | Cron expression |
+| -------------------- | --------------- |
+| Every 6 hours        | `0 */6 * * *`   |
+| Every 12 hours       | `0 */12 * * *`  |
+| Once daily, 09:00    | `0 9 * * *`     |
+| Twice daily, 09/21   | `0 9,21 * * *`  |
+
+> **Keep the interval at 6 hours or longer** — don't hammer booking sites.
+> On macOS, if cron can't write to the repo, grant your terminal **Full Disk
+> Access** (System Settings → Privacy & Security). On servers you can use a
+> systemd timer or `launchd` instead of cron.
+
+## 6a. Stopping the tracker
+
+### Pause one hotel (keep the schedule)
+
+Set `"enabled": false` for that entry in `config/hotels.json`. The cron job keeps
+running but skips that hotel.
+
+### Quit the job forever
+
+1. **Remove the schedule.** Open the crontab and delete the `findmyhotel` line:
+
+   ```bash
+   crontab -e     # delete the line, then save and exit
+   ```
+
+2. **Verify it's gone:**
+
+   ```bash
+   crontab -l     # the findmyhotel line should no longer appear
+   ```
+
+   > ⚠️ `crontab -r` wipes **every** cron job for your user, not just this one.
+   > Prefer `crontab -e` and delete only the findmyhotel line unless you're
+   > certain you have no other jobs.
+
+3. **If you used `launchd`** instead of cron, unload and remove its agent:
+
+   ```bash
+   launchctl unload ~/Library/LaunchAgents/com.findmyhotel.check.plist
+   rm ~/Library/LaunchAgents/com.findmyhotel.check.plist
+   ```
+
+4. **Optional cleanup** — the tracker's local data (all git-ignored) can be
+   deleted safely:
+
+   ```bash
+   rm -rf data/latest.json data/history.jsonl data/debug data/cron.log
+   ```
+
+Nothing else runs in the background — the tool has no daemon or resident
+process, so once the cron line is gone, it's fully stopped.
 
 ## 7. Create a Discord webhook
 
